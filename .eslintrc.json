@@ -1,9 +1,0 @@
-{
-	"root": true,
-	"env": {
-		"commonjs": true
-	},
-	"extends": [
-		"wikimedia/server"
-	]
-}
