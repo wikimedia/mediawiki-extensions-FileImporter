@@ -2,7 +2,6 @@
 
 namespace FileImporter;
 
-use FileImporter\Remote\MediaWiki\AnyMediaWikiFileUrlChecker;
 use FileImporter\Remote\MediaWiki\ApiDetailRetriever;
 use FileImporter\Remote\MediaWiki\HttpApiLookup;
 use FileImporter\Remote\MediaWiki\InterwikiTablePrefixLookup;
@@ -46,6 +45,8 @@ return [
 	 * It will allow importing files form ANY mediawiki site.
 	 */
 	'FileImporter-Site-DefaultMediaWiki' => static function ( MediaWikiServices $services ): SourceSite {
+		/** @var SiteTableSiteLookup $siteTableLookup */
+		$siteTableLookup = $services->getService( 'FileImporterMediaWikiSiteTableSiteLookup' );
 		/** @var HttpApiLookup $httpApiLookup */
 		$httpApiLookup = $services->getService( 'FileImporterMediaWikiHttpApiLookup' );
 		/** @var HttpRequestExecutor $httpRequestExecutor */
@@ -78,7 +79,10 @@ return [
 		}
 
 		return new SourceSite(
-			new AnyMediaWikiFileUrlChecker(),
+			new SiteTableSourceUrlChecker(
+				$siteTableLookup,
+				$logger
+			),
 			new ApiDetailRetriever(
 				$httpApiLookup,
 				$httpRequestExecutor,
