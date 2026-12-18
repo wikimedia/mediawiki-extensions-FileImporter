@@ -5,7 +5,6 @@ namespace FileImporter\Tests\Html;
 
 use FileImporter\Data\ImportPlan;
 use FileImporter\Html\ChangeFileNameForm;
-use HamcrestPHPUnitIntegration;
 use MediaWiki\Language\MessageLocalizer;
 use MediaWiki\Language\RawMessage;
 use MediaWiki\Output\OutputPage;
@@ -20,7 +19,6 @@ use MediaWiki\Title\Title;
  * @author Addshore
  */
 class ChangeFileNameFormTest extends \MediaWikiIntegrationTestCase {
-	use HamcrestPHPUnitIntegration;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -57,26 +55,12 @@ class ChangeFileNameFormTest extends \MediaWikiIntegrationTestCase {
 
 		$form = new ChangeFileNameForm( $this->getMockSpecialPage() );
 
-		$this->assertThatHamcrest(
-			$form->getHtml( $importPlan ),
-			is( htmlPiece( havingChild(
-				both( withTagName( 'form' ) )
-					->andAlso( havingChild(
-						both( withTagName( 'input' ) )
-							->andAlso( withAttribute( 'name' )->havingValue( 'intendedFileName' ) )
-							->andAlso( withAttribute( 'value' )->havingValue( $expectedInputText ) )
-					) )
-					->andAlso( havingChild(
-						both( withTagName( 'input' ) )
-							->andAlso( withAttribute( 'name' )->havingValue( 'actionStats' ) )
-							->andAlso( withAttribute( 'value' )->havingValue( '[]' ) )
-					) )
-					->andAlso( havingChild(
-						both( withTagName( 'input' ) )
-							->andAlso( withAttribute( 'name' )->havingValue( 'validationWarnings' ) )
-							->andAlso( withAttribute( 'value' )->havingValue( '[]' ) )
-					) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<form [^>]+>.*' .
+				"<input [^>]+\bname='intendedFileName' value='" . preg_quote( $expectedInputText, '/' ) . "'[^>]+>.*" .
+				'<input [^>]+\bvalue="\[\]" name="actionStats">' .
+				'<input [^>]+\bvalue="\[\]" name="validationWarnings">/',
+			$form->getHtml( $importPlan )
 		);
 	}
 
