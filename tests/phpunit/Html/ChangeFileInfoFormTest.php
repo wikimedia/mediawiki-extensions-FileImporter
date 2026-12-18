@@ -8,7 +8,6 @@ use FileImporter\Data\ImportPlan;
 use FileImporter\Data\ImportRequest;
 use FileImporter\Data\TextRevisions;
 use FileImporter\Html\ChangeFileInfoForm;
-use HamcrestPHPUnitIntegration;
 use MediaWiki\Config\HashConfig;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Language\Language;
@@ -33,7 +32,6 @@ use MediaWiki\User\User;
  * @author Christoph Jauera <christoph.jauera@wikimedia.de>
  */
 class ChangeFileInfoFormTest extends \MediaWikiIntegrationTestCase {
-	use HamcrestPHPUnitIntegration;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -101,26 +99,12 @@ class ChangeFileInfoFormTest extends \MediaWikiIntegrationTestCase {
 		);
 		$form = new ChangeFileInfoForm( $this->getMockSpecialPage() );
 
-		$this->assertThatHamcrest(
-			$form->getHtml( $importPlan ),
-			is( htmlPiece( havingChild(
-				both( withTagName( 'form' ) )
-					->andAlso( havingChild(
-						both( withTagName( 'textarea' ) )
-							->andAlso( withAttribute( 'name' )->havingValue( 'intendedWikitext' ) )
-							->andAlso( havingTextContents( $expectedInputText ) )
-					) )
-					->andAlso( havingChild(
-						both( withTagName( 'input' ) )
-							->andAlso( withAttribute( 'name' )->havingValue( 'actionStats' ) )
-							->andAlso( withAttribute( 'value' )->havingValue( '[]' ) )
-					) )
-					->andAlso( havingChild(
-						both( withTagName( 'input' ) )
-							->andAlso( withAttribute( 'name' )->havingValue( 'validationWarnings' ) )
-							->andAlso( withAttribute( 'value' )->havingValue( '[]' ) )
-					) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<form [^>]+>' .
+				'<textarea [^>]+\bname="intendedWikitext">' . preg_quote( $expectedInputText, '/' ) . '<\/textarea>.*' .
+				'<input [^>]+\bvalue="\[\]" name="actionStats">' .
+				'<input [^>]+\bvalue="\[\]" name="validationWarnings">/',
+			$form->getHtml( $importPlan )
 		);
 	}
 

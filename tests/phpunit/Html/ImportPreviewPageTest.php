@@ -12,8 +12,6 @@ use FileImporter\Data\TextRevisions;
 use FileImporter\Html\ImportPreviewPage;
 use FileImporter\Remote\MediaWiki\RemoteApiActionExecutor;
 use FileImporter\Services\WikidataTemplateLookup;
-use Hamcrest\Matcher;
-use HamcrestPHPUnitIntegration;
 use MediaWiki\Config\HashConfig;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Language\MessageLocalizer;
@@ -33,8 +31,6 @@ use StatusValue;
  * @license GPL-2.0-or-later
  */
 class ImportPreviewPageTest extends \MediaWikiLangTestCase {
-	use HamcrestPHPUnitIntegration;
-
 	private const CLIENT_URL = '//w.invalid/';
 	private const NAME = 'Chicken In Snow';
 	private const INITIAL_TEXT = 'Foo';
@@ -128,32 +124,15 @@ class ImportPreviewPageTest extends \MediaWikiLangTestCase {
 	}
 
 	private function assertPreviewPageForm( string $html ): void {
-		$this->assertThatHamcrest(
-			$html,
-			is( htmlPiece( havingChild(
-				both( withTagName( 'form' ) )
-					->andAlso( withAttribute( 'action' ) )
-					->andAlso( withAttribute( 'method' )->havingValue( 'POST' ) )
-					->andAlso( havingChild( $this->thatIsInputField( 'clientUrl', self::CLIENT_URL ) ) )
-					->andAlso(
-						havingChild( $this->thatIsInputField( 'intendedFileName', self::NAME ) )
-					)
-					->andAlso( havingChild( $this->thatIsInputField(
-						'importDetailsHash',
-						self::HASH
-					) ) )
-					->andAlso( havingChild( $this->thatIsInputField(
-						'actionStats',
-						'[]'
-					) ) )
-					->andAlso( havingChild( $this->thatIsInputFieldWithSomeValue( 'token' ) ) )
-					->andAlso( havingChild(
-						both( withTagName( 'button' ) )
-							->andAlso( withAttribute( 'type' )->havingValue( 'submit' ) )
-							->andAlso( withAttribute( 'name' )->havingValue( 'action' ) )
-							->andAlso( withAttribute( 'value' )->havingValue( 'submit' ) )
-						) )
-			) ) )
+		$this->assertMatchesRegularExpression(
+			'/<form action="[^"]+" method="POST">.*' .
+				'<input [^>]+\bname="token">.*' .
+				"<button type='submit' [^>]+\bname='action' value='submit'[^>]+>.*" .
+				'<input [^>]+\bvalue="' . preg_quote( self::CLIENT_URL, '/' ) . '" name="clientUrl">' .
+				'<input [^>]+\bvalue="' . preg_quote( self::NAME, '/' ) . '" name="intendedFileName">.*' .
+				'<input [^>]+\bvalue="\[\]" name="actionStats">.*' .
+				'<input [^>]+\bvalue="' . preg_quote( self::HASH, '/' ) . '" name="importDetailsHash">/s',
+			$html
 		);
 	}
 
@@ -170,17 +149,6 @@ class ImportPreviewPageTest extends \MediaWikiLangTestCase {
 		} else {
 			$this->assertStringNotContainsString( 'intendedRevisionSummary', $html );
 		}
-	}
-
-	private function thatIsInputField( string $name, string $value ): Matcher {
-		return both( withTagName( 'input' ) )
-			->andAlso( withAttribute( 'name' )->havingValue( $name ) )
-			->andAlso( withAttribute( 'value' )->havingValue( $value ) );
-	}
-
-	private function thatIsInputFieldWithSomeValue( string $name ): Matcher {
-		return both( withTagName( 'input' ) )
-			->andAlso( withAttribute( 'name' )->havingValue( $name ) );
 	}
 
 	private function getMockSpecialPage(): SpecialPage {

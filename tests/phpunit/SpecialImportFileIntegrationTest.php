@@ -7,7 +7,6 @@ use FileImporter\Exceptions\HttpRequestException;
 use FileImporter\Remote\MediaWiki\SiteTableSiteLookup;
 use FileImporter\Services\Http\HttpRequestExecutor;
 use FileImporter\SpecialImportFile;
-use Hamcrest\Matcher;
 use MediaWiki\Config\HashConfig;
 use MediaWiki\Content\IContentHandlerFactory;
 use MediaWiki\Exception\PermissionsError;
@@ -214,33 +213,15 @@ class SpecialImportFileIntegrationTest extends SpecialPageTestBase {
 	}
 
 	private static function assertPreviewPage( string $html, string $clientUrl, string $intendedFileName ): void {
-		assertThat(
-			$html,
-			is( htmlPiece( havingChild(
-				both( withTagName( 'form' ) )
-					->andAlso( withAttribute( 'action' ) )
-					->andAlso( withAttribute( 'method' )->havingValue( 'POST' ) )
-					->andAlso( havingChild( self::thatIsHiddenInputField( 'clientUrl', $clientUrl ) ) )
-					->andAlso(
-						havingChild( self::thatIsHiddenInputField( 'intendedFileName', $intendedFileName ) )
-					)
-					->andAlso( havingChild( self::thatIsHiddenInputField( 'importDetailsHash', anything() ) ) )
-					->andAlso( havingChild( self::thatIsHiddenInputField( 'token', anything() ) ) )
-					->andAlso( havingChild(
-						both( withTagName( 'button' ) )
-							->andAlso( withAttribute( 'type' )->havingValue( 'submit' ) )
-							->andAlso( withAttribute( 'name' )->havingValue( 'action' ) )
-							->andAlso( withAttribute( 'value' )->havingValue( 'submit' ) )
-					) )
-			) ) )
+		self::assertMatchesRegularExpression(
+			'/<form action="[^"]+" method="POST">.*' .
+				'<input type="hidden" value="[^"]+" name="token">.*' .
+				"<button type='submit' [^>]+\bname='action' value='submit'[^>]+>.*" .
+				'<input type="hidden" value="' . preg_quote( $clientUrl, '/' ) . '" name="clientUrl">' .
+				'<input type="hidden" value="' . preg_quote( $intendedFileName, '/' ) . '" name="intendedFileName">.*' .
+				'<input type="hidden" value="[^"]+" name="importDetailsHash">/s',
+			$html
 		);
-	}
-
-	private static function thatIsHiddenInputField( string $name, $value ): Matcher {
-		return both( withTagName( 'input' ) )
-			->andAlso( withAttribute( 'type' )->havingValue( 'hidden' ) )
-			->andAlso( withAttribute( 'name' )->havingValue( $name ) )
-			->andAlso( withAttribute( 'value' )->havingValue( $value ) );
 	}
 
 	/**
