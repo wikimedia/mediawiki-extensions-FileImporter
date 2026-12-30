@@ -2,7 +2,7 @@
 
 namespace FileImporter\Data;
 
-use MediaWiki\Linker\LinkTarget;
+use MediaWiki\Title\LinkTarget;
 
 /**
  * Contains the details from the source site for the import.

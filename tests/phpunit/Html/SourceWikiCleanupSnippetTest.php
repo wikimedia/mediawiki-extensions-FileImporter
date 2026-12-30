@@ -14,7 +14,7 @@ use MediaWiki\Config\Config;
 use MediaWiki\Config\HashConfig;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Language\MessageLocalizer;
-use MediaWiki\Linker\LinkTarget;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\User\User;
 use MediaWikiIntegrationTestCase;
 use OOUI\BlankTheme;

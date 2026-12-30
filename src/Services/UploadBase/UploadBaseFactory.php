@@ -2,7 +2,7 @@
 
 namespace FileImporter\Services\UploadBase;
 
-use MediaWiki\Linker\LinkTarget;
+use MediaWiki\Title\LinkTarget;
 use Psr\Log\LoggerInterface;
 
 /**

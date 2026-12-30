@@ -14,7 +14,7 @@ use MediaWiki\Title\Title;
 class VisualEditorHooks implements VisualEditorBeforeEditorHook {
 
 	/**
-	 * Same parameters as {@see \MediaWiki\Hook\BeforePageDisplayHook}.
+	 * Same parameters as {@see \MediaWiki\Output\Hook\BeforePageDisplayHook}.
 	 */
 	public function onVisualEditorBeforeEditor( OutputPage $output, Skin $skin ): bool {
 		// The context gets changed to be that of a file page in WikiEditor::runEditFormInitialHook

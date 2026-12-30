@@ -12,6 +12,7 @@ use FileImporter\Services\Http\HttpRequestExecutor;
 use FileImporter\Services\UploadBase\UploadBaseFactory;
 use FileImporter\Services\UploadBase\ValidatingUploadBase;
 use FileImporter\Services\WikiRevisionFactory;
+use MediaWiki\FileRepo\File\LocalFile;
 use MediaWiki\Http\MWHttpRequest;
 use MediaWiki\Import\UploadRevisionImporter;
 use MediaWiki\Import\WikiRevision;
@@ -148,7 +149,7 @@ class FileRevisionFromRemoteUrl implements ImportOperation {
 		 * names that are all different. Core can't know if it needs to create historical log
 		 * entries for these.
 		 *
-		 * According to {@see \LocalFile::publishTo} the {@see \StatusValue::$value} contains the
+		 * According to {@see LocalFile::publishTo} the {@see \StatusValue::$value} contains the
 		 * archive file name.
 		 */
 		if ( $status->value !== '' ) {
@@ -159,7 +160,7 @@ class FileRevisionFromRemoteUrl implements ImportOperation {
 	}
 
 	/**
-	 * @see \LocalFile::recordUpload2
+	 * @see LocalFile::recordUpload2
 	 */
 	private function createUploadLog(): void {
 		$username = $this->wikiRevision->getUser();

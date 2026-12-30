@@ -5,10 +5,12 @@ namespace FileImporter\Services;
 use FileImporter\Data\FileRevision;
 use FileImporter\Exceptions\ImportException;
 use MediaWiki\CommentStore\CommentStoreComment;
+use MediaWiki\FileRepo\File\LocalFile;
 use MediaWiki\Logging\ManualLogEntry;
 use MediaWiki\Revision\MutableRevisionRecord;
 use MediaWiki\Revision\RevisionRecord;
 use MediaWiki\Revision\RevisionStore;
+use MediaWiki\Specials\Helpers\ImportReporter;
 use MediaWiki\Title\Title;
 use MediaWiki\User\UserIdentity;
 use Wikimedia\Rdbms\IConnectionProvider;
@@ -67,7 +69,7 @@ class NullRevisionCreator {
 
 		$nullRevision = $this->revisionStore->insertRevisionOn( $nullRevision, $db );
 
-		/** @see \ImportReporter::reportPage */
+		/** @see ImportReporter::reportPage */
 		$this->publishLogEntry(
 			$db,
 			'import',
@@ -75,7 +77,7 @@ class NullRevisionCreator {
 			$nullRevision
 		);
 
-		/** @see \LocalFile::recordUpload2 */
+		/** @see LocalFile::recordUpload2 */
 		$this->publishLogEntry(
 			$db,
 			'upload',

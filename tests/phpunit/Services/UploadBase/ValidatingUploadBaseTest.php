@@ -4,8 +4,8 @@ declare( strict_types = 1 );
 namespace FileImporter\Tests\Services\UploadBase;
 
 use FileImporter\Services\UploadBase\ValidatingUploadBase;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\MainConfigNames;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Title\TitleValue;
 use MediaWiki\Upload\UploadBase;
 

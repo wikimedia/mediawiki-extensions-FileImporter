@@ -4,9 +4,9 @@ namespace FileImporter\Services\UploadBase;
 
 use FileImporter\Data\TextRevision;
 use FileImporter\HookRunner;
-use MediaWiki\Linker\LinkTarget;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Request\WebRequest;
+use MediaWiki\Title\LinkTarget;
 use MediaWiki\Upload\UploadBase;
 use MediaWiki\User\User;
 use Psr\Log\LoggerInterface;

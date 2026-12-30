@@ -14,7 +14,7 @@ use Wikimedia\Rdbms\IConnectionProvider;
 /**
  * @covers \FileImporter\Services\NullRevisionCreator
  *
- * Via {@see \ManualLogEntry::publish} this test still writes to the database, and there is
+ * Via {@see \MediaWiki\Logging\ManualLogEntry::publish} this test still writes to the database, and there is
  * currently no way around this.
  * @group Database
  *
